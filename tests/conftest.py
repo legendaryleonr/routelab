@@ -6,12 +6,16 @@ messages so the whole suite runs offline in a few seconds.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 
+from routelab.app import create_app
 from routelab.bundle import save_bundle
 from routelab.modeling import ModelConfig, train_model
+from routelab.settings import Settings
 
 _TEMPLATES = {
     "card_arrival": [
@@ -52,3 +56,14 @@ def tiny_bundle_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
     directory = tmp_path_factory.mktemp("bundle")
     save_bundle(directory, pipeline, {"config": ModelConfig().to_dict(), "training": {"examples": len(texts)}})
     return directory
+
+
+@pytest.fixture
+def settings(tmp_path: Path, tiny_bundle_dir: Path) -> Settings:
+    return Settings(model_dir=tiny_bundle_dir, db_path=tmp_path / "routelab.sqlite3")
+
+
+@pytest.fixture
+def client(settings: Settings) -> Iterator[TestClient]:
+    with TestClient(create_app(settings)) as test_client:
+        yield test_client

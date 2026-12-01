@@ -63,6 +63,19 @@ def _cmd_train(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_serve(args: argparse.Namespace) -> int:
+    import uvicorn
+
+    uvicorn.run(
+        "routelab.app:create_app",
+        factory=True,
+        host=args.host,
+        port=args.port,
+        log_level="info",
+    )
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="routelab", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -84,6 +97,10 @@ def build_parser() -> argparse.ArgumentParser:
     train.add_argument("--C", type=float, default=10.0, help="inverse regularisation strength")
     train.set_defaults(func=_cmd_train)
 
+    serve = commands.add_parser("serve", help="run the web app with uvicorn")
+    serve.add_argument("--host", default="127.0.0.1")
+    serve.add_argument("--port", type=int, default=8000)
+    serve.set_defaults(func=_cmd_serve)
     return parser
 
 
