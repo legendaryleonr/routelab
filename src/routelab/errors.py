@@ -43,7 +43,11 @@ def _wants_json(request: Request) -> bool:
 
 def _respond(request: Request, status: int, code: str, message: str, details: Any = None,
              headers: dict[str, str] | None = None):
-    return JSONResponse(error_body(code, message, details), status_code=status, headers=headers)
+    if _wants_json(request):
+        return JSONResponse(error_body(code, message, details), status_code=status, headers=headers)
+    from routelab.web import render_error  # local import avoids a cycle
+
+    return render_error(request, status, message, headers=headers)
 
 
 _HTTP_CODES = {

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Ticket {{ ticket.id[:8] }}{% endblock %}
+{% block content %}
+<p><a href="/">&larr; Submit another message</a></p>
+
+<article class="card" aria-labelledby="ticket-heading">
+  <h1 id="ticket-heading">Ticket <code>{{ ticket.id[:8] }}</code></h1>
+
+  <h2>Message</h2>
+  <blockquote class="message">{{ ticket.text }}</blockquote>
+
+  <h2>Prediction</h2>
+  <p class="intent-line">
+    <span class="intent">{{ ticket.predicted_label|humanize }}</span>
+    <code class="label-code">{{ ticket.predicted_label }}</code>
+  </p>
+  <p>Confidence score: <strong>{{ ticket.confidence|percent }}</strong></p>
+  <meter class="score-meter" min="0" max="1" value="{{ ticket.confidence }}" aria-hidden="true"></meter>
+  <p class="hint">This is the classifier's highest softmax score. It ranks predictions, but it
+    is not a calibrated probability.</p>
+
+  <h3>Next most likely intents</h3>
+  <table>
+    <thead><tr><th scope="col">Intent</th><th scope="col" class="num">Score</th></tr></thead>
+    <tbody>
+      {% for label, score in ticket.alternatives %}
+      <tr>
+        <td>{{ label|humanize }} <code class="label-code">{{ label }}</code></td>
+        <td class="num">{{ score|percent }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>Details</h2>
+  <dl class="meta">
+    <dt>Ticket ID</dt><dd><code>{{ ticket.id }}</code></dd>
+    <dt>Created (UTC)</dt><dd><time datetime="{{ ticket.created_at }}">{{ ticket.created_at }}</time></dd>
+    <dt>Model version</dt><dd><code>{{ ticket.model_version }}</code></dd>
+  </dl>
+</article>
+{% endblock %}
