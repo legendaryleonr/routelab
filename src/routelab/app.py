@@ -8,8 +8,9 @@ from __future__ import annotations
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
-from routelab import __version__, api
+from routelab import __version__, api, web
 from routelab.bundle import load_bundle
 from routelab.errors import install_error_handlers
 from routelab.service import RouteLabService
@@ -38,4 +39,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     install_error_handlers(app)
     app.include_router(api.health_router)
     app.include_router(api.router)
+    app.include_router(web.router)
+    app.mount("/static", StaticFiles(directory=web.STATIC_DIR), name="static")
     return app

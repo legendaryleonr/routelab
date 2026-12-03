@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% set active = "submit" %}
+{% block title %}Submit a message{% endblock %}
+{% block content %}
+<section class="card" aria-labelledby="submit-heading">
+  <h1 id="submit-heading">Submit a support message</h1>
+  <p class="lead">RouteLab predicts which of 77 banking intents a message belongs to and saves
+    the prediction as a ticket.</p>
+
+  {% if error %}
+  <div class="alert alert-error" role="alert" id="text-error">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" action="/submit" class="stack">
+    <label for="text">Message</label>
+    <p class="hint" id="text-hint">Up to {{ max_chars }} characters. Use made-up text only.</p>
+    <textarea id="text" name="text" rows="5" maxlength="{{ max_chars }}" required
+      aria-describedby="text-hint{% if error %} text-error{% endif %}"
+      {% if error %}aria-invalid="true"{% endif %}>{{ text }}</textarea>
+    <div>
+      <button type="submit" class="button">Classify message</button>
+    </div>
+  </form>
+</section>
+
+<section class="card" aria-labelledby="samples-heading">
+  <h2 id="samples-heading">Try a sample message</h2>
+  <p class="hint">These messages were written for this demo. Choosing one fills in the form above.</p>
+  <ul class="sample-list">
+    {% for sample in samples %}
+    <li><a href="/?sample={{ loop.index0 }}">{{ sample }}</a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}
